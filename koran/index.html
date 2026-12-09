@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1E4636">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Тиляват">
+<title>Учусь читать Коран</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+@font-face{font-family:Q;src:url(fonts/AmiriQuran-Regular.ttf)}
+@font-face{font-family:Lora;src:url(fonts/Lora-Variable.ttf);font-weight:400 700}
+@font-face{font-family:LoraI;src:url(fonts/Lora-Italic-Variable.ttf);font-weight:400 700}
+@font-face{font-family:Nun;src:url(fonts/Nunito.ttf);font-weight:200 1000}
+</style>
+<link rel="stylesheet" href="book.css">
+<link rel="stylesheet" href="app_over.css">
+<style>
+html,body{margin:0;background:#F8F3E9}
+body{font-family:Nun;color:#2A332E;-webkit-tap-highlight-color:transparent;padding-bottom:env(safe-area-inset-bottom)}
+#app{max-width:520px;margin:0 auto;padding:14px 14px 40px}
+.top{display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5;background:#F8F3E9;padding:10px 0 8px;margin:0 0 6px}
+.top button{border:0;background:#1E4636;color:#F3E4BC;border-radius:20px;padding:8px 14px;font-family:Lora;font-size:15px}
+.top .tt{flex:1;font-family:Lora;font-weight:600;color:#1E4636;font-size:17px;line-height:1.2}
+.hero{text-align:center;padding:18px 10px 8px}
+.hero .ar{font-family:Q;color:#B08D3C;font-size:52px;line-height:1.5;display:block}
+.hero h1{font-family:Lora;color:#1E4636;font-size:26px;margin:0}
+.hero p{font-family:LoraI;color:#3E6B57;margin:6px 0 0;font-size:15px}
+.prog{height:8px;background:#EDE4D0;border-radius:6px;overflow:hidden;margin:14px 6px 4px}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,#B08D3C,#D9B45E);border-radius:6px}
+.progt{text-align:center;font-size:13px;color:#6B6A5C}
+.main{display:block;background:#1E4636;border-radius:26px 26px 14px 14px;padding:22px 20px;margin:16px 0 14px;color:#F8F0DC;text-decoration:none;position:relative;overflow:hidden}
+.main .ar{font-family:Q;color:#E2C47E;font-size:30px;line-height:1.4}
+.main b{display:block;font-family:Lora;font-size:22px;margin-top:2px}
+.main span{display:block;font-size:14px;color:#D8CFAF;margin-top:6px}
+.main em{position:absolute;right:18px;bottom:16px;font-style:normal;background:#B08D3C;color:#fff;border-radius:16px;padding:6px 14px;font-family:Lora;font-size:14px}
+.blocks{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.blk{background:#fff;border:1px solid #E2D7BF;border-radius:22px 22px 10px 10px;padding:16px 14px;text-decoration:none;color:#2A332E;min-height:118px;display:flex;flex-direction:column}
+.blk .ar{font-family:Q;color:#B08D3C;font-size:26px;line-height:1.5}
+.blk b{font-family:Lora;color:#1E4636;font-size:17px}
+.blk span{font-size:13px;color:#6B6A5C;margin-top:4px;line-height:1.35}
+.list{display:flex;flex-direction:column;gap:8px}
+.it{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #E2D7BF;border-radius:14px;padding:12px 14px;text-decoration:none;color:#2A332E}
+.it .n{flex:none;width:30px;height:30px;border-radius:50%;background:#F3E6C6;color:#7A5B17;font-family:Lora;font-size:13px;display:flex;align-items:center;justify-content:center}
+.it.done .n{background:#1E4636;color:#fff}
+.it b{flex:1;font-family:Lora;font-weight:500;color:#1E4636;font-size:16px;line-height:1.25}
+.it .ar{font-family:Q;color:#B08D3C;font-size:18px}
+.sech{font-family:Lora;color:#B08D3C;text-transform:uppercase;letter-spacing:.06em;font-size:12px;margin:18px 4px 8px}
+.pg{background:#FBF8F1;border-radius:18px;padding:14px 12px;margin:0 0 14px;display:flex;flex-direction:column;gap:9px;box-shadow:0 1px 0 #E9E0CC}
+.pg>*{flex-shrink:0}
+.pg header{margin:0}
+.done-b{display:block;width:100%;border:0;background:#1E4636;color:#fff;border-radius:16px;padding:15px;font-family:Lora;font-size:17px;margin:6px 0 10px}
+.done-b.ok{background:#B08D3C}
+.navb{display:flex;gap:10px}.navb a{flex:1;text-align:center;background:#fff;border:1px solid #E2D7BF;border-radius:14px;padding:12px;color:#1E4636;text-decoration:none;font-family:Lora}
+.btn{display:block;text-align:center;background:#B08D3C;color:#fff;border-radius:16px;padding:14px;text-decoration:none;font-family:Lora;font-size:16px}
+.vid{background:#fff;border-radius:18px;padding:10px;margin:0 0 14px;border:1px solid #E2D7BF}
+.vid video{width:100%;border-radius:12px;display:block;background:#000}
+.vid p{text-align:center;font-family:LoraI;color:#3E6B57;margin:8px 0 2px;font-size:14px}
+.snd{cursor:pointer;position:relative}
+.snd.play{color:#B08D3C!important;background:#FFF3D6!important}
+.tok{cursor:pointer;border-radius:6px;padding:0 2px}
+.tok.play{background:#FFE9B0;color:#7A5B17}
+.ayh{cursor:pointer;border-radius:8px}
+.ayh.play{background:#FFF0C8}
+.playall{display:inline-block;border:0;background:#B08D3C;color:#fff;border-radius:14px;padding:6px 12px;font-family:Lora;font-size:13px;margin:4px 0 2px}
+.hint{font-size:13px;color:#6B6A5C;text-align:center;margin:-2px 0 10px}
+.foot2{text-align:center;font-size:12px;color:#9A927C;margin-top:26px;line-height:1.5}
+/* тренажёр */
+.tm{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tm a{background:#fff;border:1px solid #E2D7BF;border-radius:18px;padding:14px;text-decoration:none;color:#1E4636;font-family:Lora;font-size:15px;min-height:70px}
+.tm a i{display:block;font-style:normal;font-family:Nun;color:#6B6A5C;font-size:12px;margin-top:4px}
+.tm a em{float:right;font-style:normal;color:#B08D3C;font-size:12px}
+.qbox{background:#fff;border:1px solid #E2D7BF;border-radius:22px;padding:18px;text-align:center}
+.qn{font-size:13px;color:#6B6A5C}
+.qq{font-family:Lora;color:#1E4636;font-size:18px;margin:10px 0}
+.qbig{font-family:Q;color:#1E4636;font-size:48px;line-height:1.6;direction:rtl}
+.qplay{border:0;background:#1E4636;color:#F3E4BC;border-radius:50%;width:70px;height:70px;font-size:26px;margin:6px auto}
+.qo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.qo button{border:1px solid #E2D7BF;background:#FBF8F1;border-radius:16px;padding:12px 6px;font-family:Q;font-size:30px;color:#1E4636;line-height:1.4;min-height:66px}
+.qo button.t{font-family:Nun;font-size:15px;line-height:1.3}
+.qo button.right{background:#DDEBD9;border-color:#5C8E62}
+.qo button.wrong{background:#F6DAD3;border-color:#B5523C}
+.score{font-family:Lora;font-size:40px;color:#B08D3C}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="data/lessons.js"></script>
+<script src="app.js"></script>
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js')}</script>
+</body>
+</html>

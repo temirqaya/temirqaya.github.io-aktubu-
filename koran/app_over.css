@@ -1,0 +1,36 @@
+/* поправки макета книги для телефона */
+.pg .agrid .ac{padding:2px 0 6px}
+.pg .al{height:auto;min-height:54px;padding:2px 0 12px;line-height:1.35;font-size:34px}
+.pg .mgrid span,.pg .wgrid span,.pg .sgrid span,.pg .cmp span{height:auto!important;min-height:52px;padding:4px 2px 14px!important;line-height:1.45}
+.pg .twc{height:auto;min-height:56px;padding:6px}
+.pg .twl{height:auto;padding:0 0 10px;line-height:1.4}
+.pg .mp{height:auto;min-height:30px;padding:3px 0}
+.pg .mp span.ml{padding-bottom:6px;line-height:1.4}
+.pg .fc{height:auto;min-height:44px;padding:4px 8px}
+.pg .ff{padding-bottom:8px;line-height:1.5}
+.pg .wd{height:auto;min-height:50px;padding:6px 12px}
+.pg .wd .ar{padding-bottom:6px;line-height:1.5}
+.pg .sig{height:auto;min-height:46px}
+.pg .sig .ar{height:auto;padding-bottom:8px;line-height:1.4}
+.pg .tr{height:auto;min-height:36px}
+.pg .tr span{padding-bottom:6px;line-height:1.4}
+.pg .seven span{height:auto;padding:4px 0 12px;line-height:1.3}
+.pg .frm{height:auto;padding:6px 0}
+.pg .qz1 .ar,.pg .qz2 .ar{line-height:1.5}
+.pg .sml div{height:auto;min-height:52px}
+.pg .wb{display:none}
+.pg .fgc{grid-template-columns:1fr;gap:8px}
+.pg .fgc img{width:100%}
+.pg .p5{min-height:0}
+.pg .stp{padding:8px 12px}
+.pg .rex .ar{line-height:1.7}
+.pg .rlet{line-height:1.6}
+.pg .st{line-height:2.2}
+.pg .cs .ar{padding-bottom:8px}
+.main em{position:static;display:inline-block;margin-top:12px}
+x-t{display:inline}
+x-t{display:inline-block;margin:0 .16em}
+.pg .ml,.pg .fgi .ar,.pg .rlet{text-wrap-mode:nowrap;white-space:nowrap}
+.pg .rlet{white-space:normal;text-wrap-mode:wrap}
+.pg .mp{grid-template-columns:18px 96px 1fr!important}.pg .mp span.ml{font-size:21px;text-align:center}.pg .mp x-t{margin:0 .1em}
+.pg .cs x-t{margin:0 .06em}
