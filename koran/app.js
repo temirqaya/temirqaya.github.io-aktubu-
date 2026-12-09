@@ -95,6 +95,7 @@
 <a class="blk" href="#t"><span class="ar">التَّدْرِيب</span><b>Тренажёр</b><span>Проверь себя: буквы, слоги, правила</span></a>
 <a class="blk wide" href="pisat/"><span class="ar">أَكْتُبُ بِالْعَرَبِيَّةِ</span><b>Пишу по-арабски</b><span>Тренажёр письма: обводите буквы пальцем</span></a>
 </div>
+<a class="pdfk" href="../Pishu_po-arabski_propisi.pdf" target="_blank" rel="noopener"><i>⬇</i><span><b>Скачать прописи (PDF)</b><small>75 страниц для печати</small></span></a>
 <div class="foot2">Составитель: Эльмаза Темиркалиева<br>© Все права защищены. Копирование материалов без разрешения автора запрещено.</div>`;
   }
 
