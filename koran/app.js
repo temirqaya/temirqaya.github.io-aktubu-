@@ -32,6 +32,39 @@
   const norm = t => t.replace(/[ \s]+/g, ' ').trim();
   const has = k => !!srcFor(k);
 
+
+  /* ---------- звуковые эффекты (Web Audio, общий выключатель с тренажёром письма) ---------- */
+  let AC = null, MUTE = false, scr = null;
+  try { MUTE = localStorage.getItem('aktubu-mute') === '1'; } catch (e) {}
+  function ac() { if (MUTE) return null; try { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) { return null; } return AC; }
+  function tone(f, t0, dur, vol, type) { const c = ac(); if (!c) return; const o = c.createOscillator(), g = c.createGain(), t = c.currentTime + t0;
+    o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .015); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g).connect(c.destination); o.start(t); o.stop(t + dur + .05); }
+  function noise(dur, freq, vol) { const c = ac(); if (!c) return; const n = c.createBufferSource(), b = c.createBuffer(1, c.sampleRate * dur, c.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length); n.buffer = b; const f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq;
+    const g = c.createGain(); g.gain.value = vol; n.connect(f).connect(g).connect(c.destination); n.start(); }
+  const SND = {
+    tap() { tone(880, 0, .08, .05, 'triangle'); },
+    page() { noise(.18, 2400, .05); },
+    next() { tone(659.25, 0, .18, .07); tone(987.77, .1, .3, .07); },
+    ok() { [523.25, 659.25, 783.99].forEach((f, i) => tone(f, i * .1, .4, .08)); },
+    soft() { tone(392, 0, .25, .07); tone(349.23, .14, .35, .06); },
+    done() { [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => tone(f, i * .11, .7, .08)); },
+    erase() { noise(.25, 1800, .12); },
+  };
+  function scratchStart() { const c = ac(); if (!c) return; try {
+    const b = c.createBuffer(1, c.sampleRate, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const n = c.createBufferSource(); n.buffer = b; n.loop = true; const f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 2600; f.Q.value = .8;
+    const g = c.createGain(); g.gain.value = 0; n.connect(f).connect(g).connect(c.destination); n.start(); scr = { n, g }; } catch (e) {} }
+  function scratchSpeed(v) { if (scr && AC) scr.g.gain.setTargetAtTime(Math.min(.035, v * .004), AC.currentTime, .03); }
+  function scratchStop() { if (scr) { try { scr.g.gain.setTargetAtTime(0, AC.currentTime, .03); const n = scr.n; setTimeout(() => { try { n.stop(); } catch (e) {} }, 150); } catch (e) {} scr = null; } }
+  let quiet = false;   // кнопки со своим звуком
+  document.addEventListener('click', e => {
+    const el = e.target.closest('a, button'); if (!el || quiet) return;
+    if (el.closest('.qo') || el.id === 'db' || el.dataset.sfx === 'no') return;
+    if (el.closest('.navb') || el.matches('.blk, .main, .it, .tm a')) SND.page(); else SND.tap();
+  }, true);
+
   /* делаем звучащими все арабские надписи, для которых есть запись */
   function wire(root) {
     root.querySelectorAll('.ayh').forEach(el => el.addEventListener('click', e => { e.stopPropagation(); play(el.dataset.a, el); }));
@@ -84,7 +117,7 @@
   function home() {
     const m = LS.main, n = m.filter(l => done[l.id]).length;
     app.innerHTML = `
-<div class="hero"><span class="ar">تِلَاوَة</span><h1>Учусь читать Коран</h1><p>от первой буквы до коротких сур</p></div>
+<button class="mute" id="mu" data-sfx="no" aria-label="Звук">${MUTE ? '🔇' : '🔊'}</button><div class="hero"><span class="ar">تِلَاوَة</span><h1>Учусь читать Коран</h1><p>от первой буквы до коротких сур</p></div>
 <div class="prog"><i style="width:${Math.round(n / m.length * 100)}%"></i></div>
 <div class="progt">Пройдено уроков: ${n} из ${m.length}</div>
 <a class="main" href="#b/main"><div class="ar">الحُرُوفُ وَالتَّجْوِيد</div><b>Алфавит и таджвид</b><span>Основной курс: буквы, огласовки, знаки и правила чтения — ${m.length} уроков по порядку</span><em>${n ? 'Продолжить' : 'Начать'}</em></a>
@@ -97,6 +130,51 @@
 </div>
 <a class="pdfk" href="../Pishu_po-arabski_propisi.pdf" target="_blank" rel="noopener"><i>⬇</i><span><b>Скачать прописи (PDF)</b><small>75 страниц для печати</small></span></a>
 <div class="foot2">Составитель: Эльмаза Темиркалиева<br>© Все права защищены. Копирование материалов без разрешения автора запрещено.</div>`;
+  }
+
+  document.addEventListener('click', e => { if (e.target.id === 'mu') { MUTE = !MUTE; try { localStorage.setItem('aktubu-mute', MUTE ? '1' : '0'); } catch (x) {} e.target.textContent = MUTE ? '🔇' : '🔊'; SND.tap(); } });
+
+  /* ---------- урок «Пишем буквы»: прописи пальцем ---------- */
+  const WL = [["ا", "Алиф", 0], ["ب", "Ба", 1], ["ت", "Та", 1], ["ث", "Са", 1], ["ج", "Джим", 1], ["ح", "Ха", 1], ["خ", "Хо", 1], ["د", "Даль", 0], ["ذ", "Заль", 0], ["ر", "Ра", 0], ["ز", "Зайн", 0], ["س", "Син", 1], ["ش", "Шин", 1], ["ص", "Сад", 1], ["ض", "Дад", 1], ["ط", "Та", 1], ["ظ", "За", 1], ["ع", "Айн", 1], ["غ", "Гайн", 1], ["ف", "Фа", 1], ["ق", "Каф", 1], ["ك", "Кяф", 1], ["ل", "Лям", 1], ["م", "Мим", 1], ["ن", "Нун", 1], ["ه", "Ха лёгкая", 1], ["و", "Вав", 0], ["ي", "Йе", 1]];
+  function wforms(ch, con) { if (ch === 'ا') return ['ا', 'ـا']; if (!con) return [ch, 'ـ' + ch]; return [ch + 'ـ', 'ـ' + ch + 'ـ', 'ـ' + ch]; }
+  function wsvg(items, first, fs) {
+    const W = 120, BL = 24, n = 4; let g = `<line x1="0" y1="${BL}" x2="${W}" y2="${BL}" stroke="#BFAF8A" stroke-width=".4"/><line x1="0" y1="${BL - 13}" x2="${W}" y2="${BL - 13}" stroke="#E6DCC6" stroke-width=".35" stroke-dasharray="1.5 1.5"/>`;
+    items.forEach((t, i) => { const x = W - (i + .5) * W / n; g += `<text x="${x.toFixed(1)}" y="${BL}" font-family="Q" font-size="${fs || 25}" fill="${first && i === 0 ? '#1E4636' : '#DDD2B8'}" text-anchor="middle" direction="rtl">${t}</text>`; });
+    return `<svg viewBox="0 0 120 42">${g}</svg>`;
+  }
+  let WI = 0; try { WI = +localStorage.getItem('tilawat-wl') || 0; } catch (e) {}
+  function keep() { try { localStorage.setItem('tilawat-wl', WI); } catch (e) {} }
+  function writeLesson(box) {
+    if (!box) return;
+    const [ch, nm, con] = WL[WI], f = wforms(ch, con), fr = f.concat(f, f).slice(0, 4), wide = 'سشصضقنيل'.includes(ch);
+    box.innerHTML = `<div class="wchips">${WL.map((l, i) => `<button class="${i === WI ? 'on' : ''}" data-i="${i}" data-sfx="no">${l[0]}</button>`).join('')}</div>
+<div class="wcard"><div class="wh"><b>${WI + 1}. ${nm}</b><span class="wf">${f.join('  ')}</span><button class="wsn" id="wsn" data-sfx="no">🔊</button></div>
+<div class="wr">${wsvg(Array(4).fill(ch), true, wide ? 19 : 23)}<canvas></canvas></div>
+<div class="wr">${wsvg(fr, true, wide ? 17 : 21)}<canvas></canvas></div>
+<div class="wr">${wsvg([], false)}<canvas></canvas></div>
+<div class="wbtn"><button id="wer" data-sfx="no">Стереть</button><button id="wnx" data-sfx="no">${WI < WL.length - 1 ? 'Следующая →' : 'Сначала →'}</button></div></div>
+<a class="btn" href="pisat/">Тренажёр письма с проверкой</a>`;
+    box.querySelectorAll('.wchips button').forEach(b => b.onclick = () => { WI = +b.dataset.i; keep(); SND.next(); writeLesson(box); });
+    const on = box.querySelector('.wchips .on'), cw = box.querySelector('.wchips');
+    if (on) cw.scrollLeft = on.offsetLeft - cw.clientWidth / 2 + on.offsetWidth / 2;
+    $('#wsn', box).onclick = e => { const el = e.currentTarget; load('names').then(() => play(ch, el)); };
+    const cvs = [...box.querySelectorAll('.wr canvas')];
+    cvs.forEach(pen);
+    $('#wer', box).onclick = () => { SND.erase(); cvs.forEach(c => c.getContext('2d').clearRect(0, 0, c.width, c.height)); };
+    $('#wnx', box).onclick = () => { WI = (WI + 1) % WL.length; keep(); SND.next(); writeLesson(box); };
+  }
+  function pen(c) {
+    const r = c.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2.5);
+    c.width = Math.round(r.width * d); c.height = Math.round(r.height * d);
+    const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.lineCap = x.lineJoin = 'round'; x.strokeStyle = x.fillStyle = '#1E4636'; x.lineWidth = Math.max(3, r.width / 95);
+    let last = null, lt = 0;
+    const pt = e => { const b = c.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+    c.addEventListener('pointerdown', e => { e.preventDefault(); try { c.setPointerCapture(e.pointerId); } catch (q) {} last = pt(e); lt = performance.now(); scratchStart(); x.beginPath(); x.arc(last[0], last[1], x.lineWidth / 2, 0, 7); x.fill(); });
+    c.addEventListener('pointermove', e => { if (!last) return; e.preventDefault(); const p = pt(e), now = performance.now();
+      x.beginPath(); x.moveTo(last[0], last[1]); x.lineTo(p[0], p[1]); x.stroke();
+      scratchSpeed(Math.hypot(p[0] - last[0], p[1] - last[1]) / Math.max(1, now - lt) * 16); last = p; lt = now; });
+    const end = () => { last = null; scratchStop(); };
+    c.addEventListener('pointerup', end); c.addEventListener('pointercancel', end); c.addEventListener('lostpointercapture', end);
   }
 
   /* ---------- список уроков блока ---------- */
@@ -116,7 +194,8 @@
     app.innerHTML = top(l.t, 'b/' + bid) + l.html +
       `<button class="done-b${done[id] ? ' ok' : ''}" id="db">${done[id] ? '✓ Урок пройден' : 'Отметить урок пройденным'}</button>
 <div class="navb">${prev ? `<a href="#l/${prev.id}">← Назад</a>` : ''}${next ? `<a href="#l/${next.id}">Дальше →</a>` : `<a href="#">На главную</a>`}</div>`;
-    $('#db').onclick = () => { done[id] = !done[id]; save(); lesson(id); };
+    $('#db').onclick = () => { done[id] = !done[id]; save(); if (done[id]) SND.done(); else SND.tap(); lesson(id); };
+    if (id === 'write') writeLesson($('#wl'));
     loadAll().then(() => wire(app));
     window.scrollTo(0, 0);
   }
@@ -163,7 +242,7 @@
         if (n === 10) {
           if (best[mode] == null || score > best[mode]) { best[mode] = score; try { localStorage.setItem(BEST, JSON.stringify(best)); } catch (e) {} }
           app.innerHTML = top(MODES[mode].t, 't') + `<div class="qbox"><div class="qq">Результат</div><div class="score">${score} / 10</div>
-<p>${score >= 8 ? 'Машаллах, отличный результат!' : 'Повторите урок и попробуйте ещё раз.'}</p>
+<p>${(score >= 8 ? SND.done() : SND.next()) || ''}${score >= 8 ? 'Машаллах, отличный результат!' : 'Повторите урок и попробуйте ещё раз.'}</p>
 <div class="navb"><a href="#q/${mode}" onclick="setTimeout(()=>dispatchEvent(new HashChangeEvent('hashchange')),0)">Ещё раз</a><a href="#t">К тренажёру</a></div></div>`;
           return;
         }
@@ -174,7 +253,7 @@ ${q.key ? `<div class="qq">Послушайте и выберите</div><button
         if (q.key) { const p = $('#qp'); p.onclick = () => play(q.key, p); setTimeout(() => play(q.key, p), 250); }
         app.querySelectorAll('.qo button').forEach(b => b.onclick = () => {
           const ok = b.dataset.o === q.ans; if (ok) score++;
-          b.classList.add(ok ? 'right' : 'wrong');
+          b.classList.add(ok ? 'right' : 'wrong'); if (ok) SND.ok(); else SND.soft();
           if (!ok) app.querySelector(`.qo button[data-o="${q.ans}"]`).classList.add('right');
           app.querySelectorAll('.qo button').forEach(x => x.disabled = true);
           n++; setTimeout(step, ok ? 700 : 1500);
